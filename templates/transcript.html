@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ results[0].name }}同学成绩单</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        body {
+            font-family: "Microsoft YaHei", sans-serif;
+            background-color: #f9f9f9;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+        .info {
+            text-align: center;
+            color: #666;
+            margin-bottom: 20px;
+        }
+        .print-btn {
+            display: block;
+            margin: 20px auto;
+            padding: 10px 20px;
+            font-size: 18px;
+            background-color: #0d6efd;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .print-btn:hover {
+            background-color: #0b5ed7;
+        }
+
+        @media print {
+            body { background: white; padding: 0; }
+            .container { box-shadow: none; padding: 20px; max-width: none; margin: 0; }
+            .print-btn { display: none; }
+            @page { size: A4; margin: 15mm; }
+            html, body { width: 210mm; height: 297mm; margin: 0; padding: 0; }
+            table { page-break-inside: avoid; width: 100%; border-collapse: collapse; }
+            thead { display: table-header-group; }
+            tr { page-break-inside: avoid; }
+        }
+        .results-table{
+            margin: auto;
+        }
+        .results-table th, .results-table td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: center;
+            font-size: 14px;
+        }
+        .results-table th {
+            background-color: #f1f1f1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>{{ results[0].name }}同学成绩单</h1>
+        <div class="info">
+            准考证号：{{ results[0].exam_id }}｜共 {{ results|length }} 次考试
+        </div>
+
+        <table class="results-table">
+            <thead>
+                <tr>
+                    <th>考试名称</th>
+                    <th>年级</th>
+                    <th>总成绩</th>
+                    <th>年级排名</th>
+                    <th>语文</th>
+                    <th>数学</th>
+                    <th>外语</th>
+                    <th>物理</th>
+                    <th>化学</th>
+                    <th>生物</th>
+                    <th>历史</th>
+                    <th>政治</th>
+                    <th>地理</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in results %}
+                <tr>
+                    <td>{{ record.exam_name }}</td>
+                    <td>{{ record.grade }}</td>
+                    <td>{{ "%.1f"|format(record.total_score) if record.total_score is not none else '—' }}</td>
+                    <td>{{ record.rank_in_grade if record.rank_in_grade else '—' }}</td>
+                    <td>{{ "%.1f"|format(record.chinese) if record.chinese is not none else '—' }}</td>
+                    <td>{{ "%.1f"|format(record.math) if record.math is not none else '—' }}</td>
+                    <td>{{ "%.1f"|format(record.english) if record.english is not none else '—' }}</td>
+                    <td>{{ "%.1f"|format(record.physics) if record.physics is not none else '—' }}</td>
+                    <td>{{ "%.1f"|format(record.chemistry) if record.chemistry is not none else '—' }}</td>
+                    <td>{{ "%.1f"|format(record.biology) if record.biology is not none else '—' }}</td>
+                    <td>{{ "%.1f"|format(record.history) if record.history is not none else '—' }}</td>
+                    <td>{{ "%.1f"|format(record.politics) if record.politics is not none else '—' }}</td>
+                    <td>{{ "%.1f"|format(record.geography) if record.geography is not none else '—' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <button class="print-btn" onclick="window.print()">🖨️ 打印成绩单</button>
+    </div>
+</body>
+</html>
