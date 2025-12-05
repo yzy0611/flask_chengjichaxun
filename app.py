@@ -42,14 +42,26 @@ def create_app():
         return redirect(url_for('admin_login'))
 
     # ===== 主查询页 =====
+   # 在原有的index路由中修改
     @app.route('/', methods=['GET', 'POST'])
     def index():
         if request.method == 'POST':
             name = request.form.get('name')
             exam_id = request.form.get('exam_id')
+            # 查询学生的成绩记录
             students = Student.query.filter_by(name=name, exam_id=exam_id).order_by(Student.exam_name).all()
+            
             if students:
-                results = [s.to_dict() for s in students]
+                results = []
+                # 为每个考试记录添加"考试总人数"
+                for student in students:
+                    # 统计当前考试的总人数（按考试名称分组）
+                    exam_total = Student.query.filter_by(exam_name=student.exam_name).count()
+                    # 转换为字典并添加新字段
+                    record = student.to_dict()
+                    record['exam_total'] = exam_total  # 新增考试总人数字段
+                    results.append(record)
+                
                 return render_template('index.html', results=results)
             else:
                 error = "未找到该学生的任何成绩记录，请检查姓名和准考证号。"
@@ -57,12 +69,22 @@ def create_app():
         return render_template('index.html')
 
     # ===== 成绩单打印页 =====
+    # 在原有的transcript路由中修改
     @app.route('/transcript/<name>/<exam_id>')
     def transcript(name, exam_id):
         students = Student.query.filter_by(name=name, exam_id=exam_id).order_by(Student.exam_name).all()
         if not students:
             return "未找到该学生的成绩记录", 404
-        results = [s.to_dict() for s in students]
+        
+        # 为每条记录添加考试总人数
+        results = []
+        for student in students:
+            # 统计当前考试的总人数
+            exam_total = Student.query.filter_by(exam_name=student.exam_name).count()
+            record = student.to_dict()
+            record['exam_total'] = exam_total  # 新增考试总人数字段
+            results.append(record)
+        
         return render_template('transcript.html', results=results)
 
     # ===== 上传页 =====

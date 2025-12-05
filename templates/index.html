@@ -32,12 +32,14 @@
         <h4>查询结果（共 {{ results|length }} 次考试）</h4>
         <div class="table-responsive">
             <table class="table table-bordered table-striped">
-                <thead class="table-dark">
+                <!-- 在表格头部(thead)添加新列 -->
+                <thead class="table-light">
                     <tr>
                         <th>考试名称</th>
                         <th>年级</th>
                         <th>总成绩</th>
                         <th>年级排名</th>
+                        <th>参考人数</th>  <!-- 新增列 -->
                         <th>语文</th>
                         <th>数学</th>
                         <th>外语</th>
@@ -49,6 +51,8 @@
                         <th>地理</th>
                     </tr>
                 </thead>
+
+                <!-- 在表格内容(tbody)对应位置添加数据 -->
                 <tbody>
                     {% for record in results %}
                     <tr>
@@ -56,6 +60,7 @@
                         <td>{{ record.grade }}</td>
                         <td>{{ "%.1f"|format(record.total_score) if record.total_score is not none else '—' }}</td>
                         <td>{{ record.rank_in_grade if record.rank_in_grade else '—' }}</td>
+                        <td>{{ record.exam_total }}</td>  <!-- 显示考试总人数 -->
                         <td>{{ "%.1f"|format(record.chinese) if record.chinese is not none else '—' }}</td>
                         <td>{{ "%.1f"|format(record.math) if record.math is not none else '—' }}</td>
                         <td>{{ "%.1f"|format(record.english) if record.english is not none else '—' }}</td>

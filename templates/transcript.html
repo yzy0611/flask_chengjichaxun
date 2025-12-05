@@ -43,18 +43,22 @@
             background-color: #0b5ed7;
         }
 
+    
         @media print {
             body { background: white; padding: 0; }
-            .container { box-shadow: none; padding: 20px; max-width: none; margin: 0; }
+            .container { box-shadow: none; padding: 15px; max-width: none; margin: 0; }
             .print-btn { display: none; }
-            @page { size: A4; margin: 15mm; }
-            html, body { width: 210mm; height: 297mm; margin: 0; padding: 0; }
+            /* 核心修改：设置打印为横版 */
+            @page { size: A4 landscape; margin: 10mm; }
+            html, body { width: 297mm;  margin: 0; padding: 0; } /* 横版A4尺寸 */
             table { page-break-inside: avoid; width: 100%; border-collapse: collapse; }
             thead { display: table-header-group; }
             tr { page-break-inside: avoid; }
         }
+
+
         .results-table{
-            margin: auto;
+            margin:auto;
         }
         .results-table th, .results-table td {
             border: 1px solid #ddd;
@@ -81,6 +85,7 @@
                     <th>年级</th>
                     <th>总成绩</th>
                     <th>年级排名</th>
+                    <th>参考人数</th>  <!-- 新增列 -->
                     <th>语文</th>
                     <th>数学</th>
                     <th>外语</th>
@@ -92,6 +97,8 @@
                     <th>地理</th>
                 </tr>
             </thead>
+            
+            <!-- 在表格内容(tbody)对应位置添加数据 -->
             <tbody>
                 {% for record in results %}
                 <tr>
@@ -99,6 +106,7 @@
                     <td>{{ record.grade }}</td>
                     <td>{{ "%.1f"|format(record.total_score) if record.total_score is not none else '—' }}</td>
                     <td>{{ record.rank_in_grade if record.rank_in_grade else '—' }}</td>
+                    <td>{{ record.exam_total }}</td>  <!-- 显示考试总人数 -->
                     <td>{{ "%.1f"|format(record.chinese) if record.chinese is not none else '—' }}</td>
                     <td>{{ "%.1f"|format(record.math) if record.math is not none else '—' }}</td>
                     <td>{{ "%.1f"|format(record.english) if record.english is not none else '—' }}</td>
