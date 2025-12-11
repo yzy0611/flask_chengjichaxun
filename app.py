@@ -5,6 +5,7 @@ from models import db, Student
 from werkzeug.security import check_password_hash, generate_password_hash
 from flask import request, session, render_template, redirect, url_for, flash
 from math import ceil
+from dotenv import load_dotenv
 
 def create_app():
     app = Flask(__name__)
@@ -13,11 +14,14 @@ def create_app():
     app.config['UPLOAD_FOLDER'] = 'uploads'
     os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
 
+    # 加载 .env 文件中的环境变量
+    load_dotenv()
+
     db.init_app(app)
 
-    # 管理员账号（建议从环境变量读取）
-    ADMIN_USERNAME = 'admin'
-    ADMIN_PASSWORD_HASH = generate_password_hash('123456')  # 默认密码，请修改！
+    # 管理员账号（从 .env 文件读取）
+    ADMIN_USERNAME = os.getenv('ADMIN_USERNAME')
+    ADMIN_PASSWORD_HASH = generate_password_hash(os.getenv('ADMIN_PASSWORD_HASH'))  # 默认密码哈希
 
     with app.app_context():
         db.create_all()
